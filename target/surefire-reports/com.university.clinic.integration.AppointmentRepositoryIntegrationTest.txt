@@ -1,4 +1,0 @@
--------------------------------------------------------------------------------
-Test set: com.university.clinic.integration.AppointmentRepositoryIntegrationTest
--------------------------------------------------------------------------------
-Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 72.46 s -- in com.university.clinic.integration.AppointmentRepositoryIntegrationTest

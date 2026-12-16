@@ -1,137 +1,103 @@
-# Sistema de Gestión de Citas Médicas Universitarias
+# Plataforma de Reservas de Consultorios Médicos Universitarios (UMO)
 
-Este sistema proporciona un backend robusto para la reserva, gestión, agendamiento y evaluación del servicio de citas médicas. Está diseñado específicamente para clínicas universitarias, permitiendo coordinar de forma centralizada la logística requerida en centros de salud estudiantiles, previniendo cruces de horarios, garantizando un manejo adecuado de consultorios y controlando el ciclo completo de la atención (desde la solicitud inicial hasta el reporte gerencial y estadístico posterior).
+Este es el repositorio completo del proyecto **Taller de Programación Web: Plataforma de Reservas de Consultorios Médicos Universitarios (UMO)**, estructurado con un backend desarrollado en Java con Spring Boot y un frontend SPA interactivo en React + Vite.
 
----
-
-## 1. Módulos Funcionales del Proyecto
-
-El sistema está compuesto por los siguientes submódulos altamente cohesivos:
-
-1. **Módulo Demográfico y de Especialidades**: Gestión del catálogo de pacientes (estudiantes y personal de la universidad) y ramas de la especialidad médica ofertadas.
-2. **Módulo de Tipos de Cita**: Configuración paramétrica de las categorías de atención médica dictaminando su nivel temporal o duración base en minutos.
-3. **Módulo de Médicos y Agendas (Schedules)**: Control del equipo de doctores y parametrización de sus franjas de disponibilidad semanales obligatorias dictando los días y bordes horarios funcionales.
-4. **Módulo de Instalaciones Físicas (Offices)**: Administración del estado funcional (activo, en mantenimiento) de los espacios o infraestructura de consultorios.
-5. **Módulo Transaccional de Citas Médicas**: Centralización del volumen de reservas operando una sólida máquina de estados finitos que modela el ciclo real de vida de la atención médica (agendada, confirmada, completada, ausente, cancelada).
-6. **Módulo de Control de Disponibilidad Compleja**: Motor algorítmico central diseñado para resolver dinámicamente "huecos disponibles". Extrae las franjas de trabajo de un doctor y les deduce matemáticamente las citas que ya se hayan comprometido.
-7. **Módulo Analítico y de Reportes Estadísticos**: Dashboard intermedio en formato API para consolidar agrupaciones y evaluar el desempeño del negocio asistencial.
+El sistema completo automatiza la gestión y asignación de citas, previene cruces de horarios, controla el ciclo de vida de la atención médica (agendada, confirmada, cancelada, completada o inasistencia) y genera analíticas detalladas de ocupación y productividad.
 
 ---
 
-## 2. Stack Tecnológico Actualizado
+## 🛠️ Estructura del Proyecto
 
-La arquitectura y las soluciones base operan sobre el ecosistema Java Enterprise moderno empleando:
+El proyecto está organizado en las siguientes carpetas del espacio de trabajo:
 
-- **Java 21**: Aprovechamiento fundamental de Records y switch expressions modernas para un código resiliente.
-- **Spring Boot 4.x**: Framework núcleo central que aprovisiona las configuraciones de Inyección de Dependencias (DI), IoC y el ruteo web MVC en su servidor embebido (Tomcat).
-- **Spring Data JPA / Hibernate**: Integración ininterrumpida de ORM (Object-Relational Mapping) bajo el estándar JPA.
-- **PostgreSQL**: Motor de base de datos relacional para el cumplimiento fehaciente de restricciones transaccionales ACID.
-- **Lombok**: Sustitución técnica del boilerplate (eliminación de Getters/Setters verbosos mediante anotaciones formales).
-- **Testcontainers, JUnit 5, Mockito**: Suite avanzada integral e impecable para pruebas automatizadas con aislamiento y ejecución dependiente de contenedores Docker efímeros de validación.
-- **Maven**: Instrumento automatizador general de fase de construcción (Build) y administración semántica de dependencias.
+- **[Proyecto Web (Backend)](file:///c:/Users/maria/Downloads/consultorios/backend/)**: Código fuente Java con Spring Boot, persistencia con PostgreSQL, Hibernate y pruebas automáticas.
+- **[Taskboard React (Frontend)](file:///c:/Users/maria/Downloads/consultorios/frontend/)**: Aplicación frontend SPA construida con React, Vite y CSS Vanilla para coincidir de manera idéntica con el diseño premium "UMO - Standalone.html".
+- **[Documentación MER](file:///c:/Users/maria/Downloads/consultorios/backend/MER.md)**: Diagrama entidad-relación y modelo conceptual de persistencia.
 
 ---
 
-## 3. Arquitectura de Software por Capas (N-Tier)
+## 🚀 Guía de Instalación y Arranque Rápido
 
-La solución técnica está estrictamente dividida mediante una arquitectura monolítica limpia y por capas:
+Siga estos pasos para ejecutar la base de datos, el backend y el frontend localmente.
 
-- **Capa Controladores (`Controller`)**: Punto de encuentro con clientes web que reciben las peticiones RESTful (HTTP/JSON). Asumen la validación primaria de estructuras entrantes sirviéndose de Data Transfer Objects (DTOs) protegidos por Jakarta Validation (`@Valid`), enrutando entonces la directriz a la capa inferior.
-- **Capa de Servicio (`Service` e `Impl`)**: Encapsula de forma hermética la **lógica de negocio**. Aplica con rigurosidad las reglas del dominio de salud establecidas y asegura la coherencia en las transiciones de entidades manipulando las llamadas a repositorios.
-- **Capa Repositorio (`Repository`)**: Interfaces extendidas de persistencia `JpaRepository`. Resuelven operaciones estándar además de modelar consultas SQL/JPQL agregadas complejas necesarias para la lógica analítica y motor de superposiciones.
-- **Capa de Transferencias Puras (DTO / Mapper)**: Capa de desacoplamiento formal. Garantiza y protege como "cortafuegos" que ninguna entidad o esquema relacional del dominio invada como respuesta directa el exterior HTTP.
-- **Capa Entidades (`Entity`)**: Clases marcadas y ligadas explícitamente a las plantillas tabla relacionales subyacentes.
+### Paso 1: Levantar la Base de Datos PostgreSQL
+El proyecto cuenta con una definición de servicios en Docker Compose. La base de datos expone el puerto `5433` al host externo y mapea al puerto estándar `5432` interno.
 
----
+1. Abra una terminal en la ruta de Docker:
+   ```bash
+   cd "backend/docker"
+   ```
+2. Ejecute el comando para iniciar el contenedor:
+   ```bash
+   docker-compose up -d
+   ```
+   > [!NOTE]
+   > Credenciales configuradas:
+   > - **Base de datos**: `consultorios_db`
+   > - **Usuario**: `consultorios_user`
+   > - **Contraseña**: `secret123`
+   > - **Puerto**: `5433` (Host) -> `5432` (Contenedor)
 
-## 4. Entidades Principales del Dominio
+### Paso 2: Ejecutar el Backend (Spring Boot)
+1. Navegue al directorio del proyecto backend:
+   ```bash
+   cd "backend"
+   ```
+2. Compile y ejecute la aplicación con Maven:
+   ```bash
+   mvn spring-boot:run
+   ```
+   El backend iniciará su servidor Tomcat en el puerto estándar `8080` (API base: `http://localhost:8080/api`).
 
-El diseño de la persistencia se ramifica a través de las siguientes 7 entidades fundamentales:
-1. `Patient` (Paciente)
-2. `Doctor` (Médico Especialista)
-3. `Specialty` (Especialidad Médica)
-4. `Office` (Consultorio o infraestructura)
-5. `AppointmentType` (Configuración paramétrica del motivo de la cita)
-6. `DoctorSchedule` (Esquema de horarios recurrentes)
-7. `Appointment` (Cita Médica — Núcleo transaccional orquestador)
+   > [!TIP]
+   > **CORS habilitado**: El backend incluye la clase [WebConfig.java](file:///c:/Users/maria/Downloads/consultorios/backend/src/main/java/com/university/clinic/config/WebConfig.java) que habilita peticiones cruzadas desde el origen del frontend (`http://localhost:5173`) para métodos `GET, POST, PUT, DELETE, OPTIONS`.
 
----
-
-## 5. Reglas de Negocio Centrales Implementadas
-
-El sistema blinda la integridad de sus datos y las operativas clínicas programando de modo determinista las siguientes restricciones de negocio obligatorias:
-
-- **Definición Automática de Finalización Temporizada (`endAt`)**: Al crearse una reserva nunca se provee "cuándo termina" manualmente; siempre el servidor intercepta el alta y deduce por cálculo el límite final sumando los minutos paramétricos establecidos en `AppointmentType.durationMinutes` sobre el `startAt`.
-- **Inviolabilidad Temporal o Anti-Solapamiento (Overlap Protection)**: Operativización que previene duplicidad. Es tecnológicamente imposible que sobre determinado `Doctor`, `Office` o `Patient` converja más de un bloque de `Appointment` compartiendo segundos temporalmente. Ante colisión, estalla de golpe una `ConflictException`.
-- **Restricción y Custodia de Marco Laboral**: Toda asignación de cita requiere obligatoriamente cruzar la validación de que el instante provisto encaje completamente al interior del marco legal propuesto por la bitácora `DoctorSchedule` del médico asignado según día de semana.
-- **Bloqueos de Dependencia de Estados (Status Validation)**: Se valida rigurosamente la disponibilidad en estatus (Enum) para los nodos que arman la red de una cita impidiendo generar atenciones cuando algún recurso está incapacitado funcionalmente (Consultorios inhabilitados por `UNDER_MAINTENANCE`, Médicos de baja `active=false`, o Pacientes expulsados `INACTIVE`).
-
----
-
-## 6. Transiciones de Estado en las Citas (Máquina de Estados)
-
-La trayectoria transaccional de todo `Appointment` es controlada por el enum orgánico restrictivo `AppointmentStatus`:
-
-*   🔵 **`SCHEDULED`** (Agendada): Estado inicial predeterminado.
-    *   *Posibles Derivaciones:* `CONFIRMED` o `CANCELLED`.
-*   🟡 **`CONFIRMED`** (Confirmada): Transición positiva de asentimiento anticipado del paciente por algún medio.
-    *   *Posibles Derivaciones:* `COMPLETED`, `CANCELLED`, o `NO_SHOW`.
-*   🟢 **`COMPLETED`** (Completada): Exito en la atención integral médica. Consiente inyectar bitácoras de historia sobre las propiedades de notas (*Estado de término*).
-*   🔴 **`CANCELLED`** (Cancelada): Voluntad manifiesta de renuncia devolviendo la liquidez de espacio. Insta un soporte de cancelación adjunta mediante *reason* o notas (*Estado de término*).
-*   ⚫ **`NO_SHOW`** (Ausencia / Inasistencia): Infracción sistemática. Paciente nunca acudió restándole posibilidad financiera a la institución (*Estado de término*).
-
----
-
-## 7. Disponibilidad y Reportes Gerenciales Existentes
-
-El backend satisface interrogantes organizativas en tiempo real:
-
-- **Algoritmo Predictor de Disponibilidad (`/api/availability`)**: Proyección cruzada en vivo extrayendo la matriz total de la jornada `DoctorSchedule`, fragmentándola y restándole las sub-franjas estalladas en estado latente agendadas en `Appointments`, respondiendo de modo prolijo con los verdaderos "puestos libres" limpios de 30 o N minutos.
-- **Suite Analítica Táctica (`/api/reports`)**: Funcionalidad de sondeo administrativo integral:
-    - *Ocupación Institucional (`office-occupancy`)*: Revela un perfil detallado de la ratio de usabilidad y cancelaciones percutidas sobre cada sala `Office` evaluable en un tramo de fechas.
-    - *Productividad Laboral Médica (`doctor-productivity`)*: Expide la densidad de logro ponderando asistencias completas provistas por cada especialista respecto a la nómina general reservada.
-    - *Registro de Infractores (`no-show-patients`)*: Compilación de ranking penal orientada a aquellos que registran más incumplimientos crónicos evadiéndose del consultorio en reserva.
+### Paso 3: Ejecutar el Frontend (React + Vite)
+1. Abra una nueva terminal en el directorio del frontend:
+   ```bash
+   cd "frontend"
+   ```
+2. Instale las dependencias necesarias:
+   ```bash
+   npm install
+   ```
+3. Inicie el servidor de desarrollo de Vite:
+   ```bash
+   npm run dev
+   ```
+4. Abra su navegador en la dirección indicada: `http://localhost:5173`.
 
 ---
 
-## 8. Endpoints Principales (API REST)
+## 🧪 Pruebas y Validación
 
-La plataforma dispone de la colección jerarquizada principal a continuación. (*Párese la atención especializada al controlador dinámico global de variables de mapeo en `requests.http`*):
+### Pruebas Unitarias e Integración del Backend
+El backend tiene una batería de pruebas automatizadas que usan `Testcontainers` para validar las reglas de negocio (traslapes, horarios, estados, etc.) en un contenedor real de PostgreSQL efímero.
 
-- Rutas de Gestión de Archivo Base (Expuestos por GET, POST, GET/{id}, PUT/{id}):
-  - `/api/specialties`
-  - `/api/doctors`
-  - `/api/patients`
-  - `/api/offices`
-  - `/api/appointment-types`
-
-- Rutas Operacionales y Lógicas Maestras:
-  - `POST /api/appointments`: Orquestador principal de consolidación de turnos.
-  - `GET /api/availability/doctors/{doctorId}`: Mecanismo de cálculo temporal interrogando huecos libres por medio de parámetros dinámicos (`date` y `durationMinutes`).
-  - `PUT /api/appointments/{id}/confirm`, `/complete`, `/cancel`, `/no-show`: Inflexiones preestablecidas para desplazar la máquina de estados por bloque.
-  - `GET /api/reports/office-occupancy` (y sus variantes): Descargas estadísticas en volcado directo JSON provistas de delimitadores temporales (`from` / `to`).
-
----
-
-## 9. Referencias Adicionales
-- Para observar sin ambages el diagrama de mapeo arquitectónico en base de datos PostgreSQL y llaves cruzadas diríjase a este enlace referencial: **[MER.md](./MER.md)**
-- Para consultar o someter a emulación el flujo 1 a 1 de la totalidad de funcionalidades con cuerpos y queries en norma JSON utilice el archivo de test local: **[requests.http](./requests.http)**
-
----
-
-## 10. Forma de Ejecutar la App y sus Pruebas
-
-Se precisa explícitamente disponer de acceso continuo ya sea al motor nativo en perfil `5432` de su equipo o preferiblemente del demonio Docker activo:
-
-### 10.1. Arranque de la Aplicación Global
+Para ejecutar las pruebas:
 ```bash
-# Integración a compresión del boot directo abriendo el protocolo predeterminado 8080 :
-mvn spring-boot:run
-```
-
-### 10.2. Aprobación del Entorno Testing Automatizado
-La totalidad de coberturas se blinda tras la tecnología `Testcontainers`. Su ejecución instancia un bloque Docker interno aislado libre de contaminación, provee las matrices de carga, testea end-to-end e inmediatamente purga y derriba los servicios efímeros sin costo colateral:
-
-```bash
+cd "backend"
 mvn clean test
 ```
+
+### Pruebas Manuales de la API REST
+Se incluye una colección de pruebas en formato HTTP Client en el archivo **[requests.http](file:///c:/Users/maria/Downloads/consultorios/backend/requests.http)**. Puede ejecutar las peticiones directamente en VS Code con la extensión REST Client instalada para simular el comportamiento completo de la API.
+
+---
+
+## 💼 Cobertura Funcional (Historias de Usuario)
+
+El software cubre de manera nativa las 12 Historias de Usuario (HUs) requeridas:
+
+1. **HU-01 (Pacientes)**: Registro, listado y detalle de pacientes.
+2. **HU-02 (Doctores)**: Registro de profesionales y asociación a especialidades.
+3. **HU-03 (Consultorios)**: Gestión de consultorios físicos por piso y estado funcional.
+4. **HU-04 (Tipos de Cita)**: Configuración paramétrica de la duración en minutos de las citas.
+5. **HU-05 (Horarios de Doctores)**: Configuración de franjas laborales semanales recurrentes por doctor.
+6. **HU-06 (Disponibilidad)**: Consulta dinámica de slots libres cruzando agendas y citas existentes.
+7. **HU-07 (Creación de Cita)**: Registro de reservas validando traslapes e inactividad en el servidor.
+8. **HU-08 (Confirmar Cita)**: Transición del estado programado a confirmado (`SCHEDULED` -> `CONFIRMED`).
+9. **HU-09 (Cancelar Cita)**: Cancelación de citas registrando motivo obligatorio y liberando agendas.
+10. **HU-10 (Completar Cita)**: Cierre médico del ciclo asistencial permitiendo guardar notas administrativas.
+11. **HU-11 (Inasistencias / No-Show)**: Registro de pacientes ausentes tras superar el horario programado.
+12. **HU-12 (Reportes)**: Visualización y filtro de 3 reportes (Ocupación de salas, Productividad médica y Ranking de inasistencias).
