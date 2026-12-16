@@ -26,12 +26,12 @@ public class User extends BaseEntity implements UserDetails {
     @Column(nullable = false, length = 30)
     private Role role;
 
-    // Relación inversa: User "conoce" al Patient que le pertenece
-    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToOne(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @JoinColumn(name = "patient_id")
     private Patient patient;
 
-    // Relación inversa: User "conoce" al Doctor que le pertenece
-    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToOne(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @JoinColumn(name = "doctor_id")
     private Doctor doctor;
     // Devuelve los roles/permisos del usuario.
     // SimpleGrantedAuthority envuelve nuestro enum Role como texto: "ROLE_PATIENT"
